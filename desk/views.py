@@ -107,8 +107,19 @@ def daily_digest(request: HttpRequest) -> HttpResponse:
     search_query = (request.GET.get("q") or "").strip()
     selected_source = (request.GET.get("source") or "").strip()
     selected_tag = (request.GET.get("tag") or "").strip()
-    unread_only = request.GET.get("unread") in {"1", "true", "on"}
-    bookmarked_only = request.GET.get("bookmarked") in {"1", "true", "on"}
+    status_param = (request.GET.get("status") or "").strip().lower()
+    unread_only = status_param == "unread" or request.GET.get("unread") in {"1", "true", "on"}
+    bookmarked_only = status_param == "bookmarked" or request.GET.get("bookmarked") in {"1", "true", "on"}
+    if unread_only:
+        status_filter = "unread"
+    elif bookmarked_only:
+        status_filter = "bookmarked"
+    else:
+        status_filter = "all"
+
+    active_view = request.GET.get("view", "articles").strip().lower()
+    if active_view not in {"articles", "categories"}:
+        active_view = "articles"
 
     base_day_qs = Article.objects.filter(digest_date=selected_date)
 
@@ -159,6 +170,35 @@ def daily_digest(request: HttpRequest) -> HttpResponse:
 
     _attach_user_states(articles, request.user)
 
+    # Recent 6-day quick-switch strip anchored near today or selected_date
+    anchor_date = today_ist if (today_ist - timedelta(days=5)) <= selected_date <= today_ist else selected_date
+    recent_dates = [anchor_date - timedelta(days=offset) for offset in range(6)]
+
+    # GS breakdown for Summary modal & "By GS Paper" tab
+    gs_buckets: list[dict] = []
+    for tag in ALLOWED_GS_TAGS:
+        matching = [a for a in articles if tag in (a.gs_tags or [])]
+        if matching:
+            unread_in_tag = sum(1 for a in matching if not a.user_is_read)
+            gs_buckets.append(
+                {
+                    "tag": tag,
+                    "count": len(matching),
+                    "unread": unread_in_tag,
+                    "articles": matching,
+                }
+            )
+    untagged_articles = [a for a in articles if not (a.gs_tags or [])]
+    if untagged_articles:
+        gs_buckets.append(
+            {
+                "tag": "General",
+                "count": len(untagged_articles),
+                "unread": sum(1 for a in untagged_articles if not a.user_is_read),
+                "articles": untagged_articles,
+            }
+        )
+
     sources = list(FeedSource.objects.filter(is_active=True).order_by("category", "name"))
     manual_form = ManualArticleForm(initial={"digest_date": selected_date})
     tag_base_url = f"{reverse('daily_digest')}?date={selected_date.isoformat()}"
@@ -172,11 +212,15 @@ def daily_digest(request: HttpRequest) -> HttpResponse:
             "prev_date": prev_date,
             "next_date": next_date,
             "today_ist": today_ist,
+            "recent_dates": recent_dates,
             "search_query": search_query,
             "selected_source": selected_source,
             "selected_tag": selected_tag,
+            "status_filter": status_filter,
             "unread_only": unread_only,
             "bookmarked_only": bookmarked_only,
+            "active_view": active_view,
+            "gs_buckets": gs_buckets,
             "sources": sources,
             "total_today": total_today,
             "read_today": read_today,

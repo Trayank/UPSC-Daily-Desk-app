@@ -1,168 +1,302 @@
 {% extends "base.html" %}
-{% block title %}Daily Digest ({{ selected_date|date:"d M Y" }}) · UPSC Daily Desk{% endblock %}
+{% block title %}Current Affairs ({{ selected_date|date:"d M Y" }}) · UPSC Daily Desk{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 id="main-heading" tabindex="-1" class="text-2xl font-bold tracking-tight">Daily Digest</h1>
-      <p class="text-sm text-muted">Curated current affairs for {{ selected_date|date:"l, d F Y" }} (IST)</p>
-    </div>
-    <button id="open-add-link-modal"
-            type="button"
-            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm desk-focus">
-      + Quick Add Link
-    </button>
-  </div>
+  <!-- Editorial Masthead & Trusted Sources Strip -->
+  <section aria-label="Current Affairs header" class="space-y-2">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 id="main-heading" tabindex="-1" class="text-2xl sm:text-3xl font-bold tracking-tight">Current Affairs</h1>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs sm:text-sm">
+          <a href="?date={{ selected_date|date:'Y-m-d' }}&source=the-hindu-main" class="font-serif font-semibold tracking-wide hover:text-blue-500 desk-focus rounded">THE HINDU</a>
+          <span class="text-muted">&middot;</span>
+          <a href="?date={{ selected_date|date:'Y-m-d' }}&source=the-indian-express-explained" class="font-serif italic font-semibold hover:text-blue-500 desk-focus rounded">The Indian Express</a>
+          <span class="text-muted">&middot;</span>
+          <a href="?date={{ selected_date|date:'Y-m-d' }}&source=pib-press-releases" class="font-semibold hover:text-blue-500 desk-focus rounded">PIB</a>
+          <span class="text-muted">&middot;</span>
+          <a href="?date={{ selected_date|date:'Y-m-d' }}&source=rbi-press-releases" class="font-semibold hover:text-blue-500 desk-focus rounded">RBI</a>
+          <span class="text-muted">&middot;</span>
+          <a href="?date={{ selected_date|date:'Y-m-d' }}&source=manual" class="text-muted hover:text-blue-500 desk-focus rounded">Group Links</a>
+        </div>
+      </div>
 
-  <!-- Sticky Filter & Navigation Bar -->
-  <section aria-label="Digest filters" class="sticky top-2 z-20 surface-card rounded-2xl p-3.5 shadow-sm space-y-3">
-    <form method="get" action="{% url 'daily_digest' %}" class="flex flex-wrap items-center gap-2">
-      <!-- Date Picker with Prev/Next -->
-      <div class="flex items-center gap-1">
-        <a href="?date={{ prev_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-           aria-label="Previous day ({{ prev_date|date:'d M Y' }})"
-           class="px-2.5 py-1.5 rounded-lg surface-subtle text-sm font-semibold hover:border-blue-500 desk-focus">
-          &larr;
-        </a>
-        <label for="digest-date-input" class="visually-hidden">Digest date</label>
+      <button id="open-add-link-modal"
+              type="button"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm desk-focus">
+        + Add Link
+      </button>
+    </div>
+
+    <!-- Primary Sub-Tabs: Articles | By GS Paper -->
+    <div class="grid grid-cols-2 hairline-b pt-1" role="navigation" aria-label="Digest view mode">
+      <a href="?date={{ selected_date|date:'Y-m-d' }}&view=articles{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}"
+         class="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold border-b-2 transition-colors desk-focus {% if active_view == 'articles' %}border-blue-500 text-blue-500{% else %}border-transparent text-muted hover:text-blue-500{% endif %}">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-9 5h6m-6 4h6m-6 4h4M7 9h.01M7 13h.01M7 17h.01"/>
+        </svg>
+        <span>Articles</span>
+      </a>
+
+      <a href="?date={{ selected_date|date:'Y-m-d' }}&view=categories{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}"
+         class="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold border-b-2 transition-colors desk-focus {% if active_view == 'categories' %}border-blue-500 text-blue-500{% else %}border-transparent text-muted hover:text-blue-500{% endif %}">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <span>By GS Paper</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Sticky Date Strip & Compact Filter Pills -->
+  <section aria-label="Date and filter controls" class="sticky top-0 z-20 py-2.5 space-y-2.5 hairline-b" style="background-color: var(--bg-page);">
+    <!-- Horizontal 6-Day Date Strip + Calendar Picker -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+      <a href="?date={{ prev_date|date:'Y-m-d' }}&view={{ active_view }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}"
+         aria-label="Previous day ({{ prev_date|date:'d M Y' }})"
+         class="date-pill shrink-0 px-2.5 py-2.5 rounded-xl text-xs font-semibold desk-focus">
+        &larr;
+      </a>
+
+      {% for day in recent_dates %}
+      <a href="?date={{ day|date:'Y-m-d' }}&view={{ active_view }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}"
+         class="shrink-0 min-w-[3.25rem] px-2.5 py-1.5 rounded-xl text-center desk-focus {% if day == selected_date %}date-pill-active{% else %}date-pill{% endif %}">
+        <div class="text-sm font-bold leading-tight tabular-nums">{{ day|date:"d" }}</div>
+        <div class="text-[11px] date-pill-month leading-tight">{{ day|date:"M" }}</div>
+      </a>
+      {% endfor %}
+
+      <a href="?date={{ next_date|date:'Y-m-d' }}&view={{ active_view }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}"
+         aria-label="Next day ({{ next_date|date:'d M Y' }})"
+         class="date-pill shrink-0 px-2.5 py-2.5 rounded-xl text-xs font-semibold desk-focus">
+        &rarr;
+      </a>
+
+      <form method="get" action="{% url 'daily_digest' %}" class="relative shrink-0 ml-auto">
+        <input type="hidden" name="view" value="{{ active_view }}">
+        {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}">{% endif %}
+        {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
+        {% if status_filter != 'all' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+
+        <label for="digest-date-input" class="visually-hidden">Choose any digest date</label>
         <input id="digest-date-input"
                type="date"
                name="date"
                value="{{ selected_date|date:'Y-m-d' }}"
                onchange="this.form.submit()"
-               class="px-2.5 py-1.5 rounded-lg desk-input text-sm">
-        <a href="?date={{ next_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-           aria-label="Next day ({{ next_date|date:'d M Y' }})"
-           class="px-2.5 py-1.5 rounded-lg surface-subtle text-sm font-semibold hover:border-blue-500 desk-focus">
-          &rarr;
-        </a>
-        {% if selected_date != today_ist %}
-        <a href="?date={{ today_ist|date:'Y-m-d' }}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline desk-focus">
-          Today
-        </a>
-        {% endif %}
+               class="sr-only">
+        <button id="date-picker-trigger"
+                type="button"
+                class="date-pill flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold desk-focus">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span>Date</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Compact Dropdown Pills (Status, GS Paper, Source) + Search -->
+    <form method="get" action="{% url 'daily_digest' %}" class="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <input type="hidden" name="view" value="{{ active_view }}">
+
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <label for="filter-status" class="visually-hidden">Filter by read or bookmark status</label>
+        <select id="filter-status"
+                name="status"
+                onchange="this.form.submit()"
+                class="filter-select-pill desk-focus {% if status_filter != 'all' %}is-filtered{% endif %}">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Status: All</option>
+          <option value="unread" {% if status_filter == 'unread' %}selected{% endif %}>Unread Only</option>
+          <option value="bookmarked" {% if status_filter == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+        </select>
+
+        <label for="filter-tag" class="visually-hidden">Filter by GS Paper</label>
+        <select id="filter-tag"
+                name="tag"
+                onchange="this.form.submit()"
+                class="filter-select-pill desk-focus {% if selected_tag %}is-filtered{% endif %}">
+          <option value="">GS Paper: All</option>
+          {% for tag in ALLOWED_GS_TAGS %}
+          <option value="{{ tag }}" {% if selected_tag == tag %}selected{% endif %}>{{ tag }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="filter-source" class="visually-hidden">Filter by source</label>
+        <select id="filter-source"
+                name="source"
+                onchange="this.form.submit()"
+                class="filter-select-pill desk-focus {% if selected_source %}is-filtered{% endif %}">
+          <option value="">Source: All</option>
+          {% for src in sources %}
+          <option value="{{ src.slug }}" {% if selected_source == src.slug %}selected{% endif %}>{{ src.name }}</option>
+          {% endfor %}
+          <option value="manual" {% if selected_source == 'manual' %}selected{% endif %}>Group Links</option>
+        </select>
       </div>
 
-      <!-- Search -->
-      <div class="flex-1 min-w-[180px] flex items-center gap-1.5">
+      <div class="flex-1 min-w-[170px] flex items-center gap-1.5">
         <label for="digest-search-input" class="visually-hidden">Search articles</label>
         <input id="digest-search-input"
                type="search"
                name="q"
                value="{{ search_query }}"
-               placeholder="Search headlines, summaries, sources..."
-               class="w-full px-3 py-1.5 rounded-lg desk-input text-sm">
-        {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}">{% endif %}
-        {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
-        {% if unread_only %}<input type="hidden" name="unread" value="1">{% endif %}
-        {% if bookmarked_only %}<input type="hidden" name="bookmarked" value="1">{% endif %}
-        <button type="submit" class="px-3 py-1.5 rounded-lg surface-subtle text-sm font-medium hover:border-blue-500 desk-focus">
-          Search
+               placeholder="Search headlines or keywords..."
+               class="w-full px-3 py-1.5 rounded-full desk-input text-xs sm:text-sm">
+        <button type="submit" class="px-3 py-1.5 rounded-full surface-subtle text-xs font-semibold hover:border-blue-500 desk-focus">
+          Go
         </button>
-      </div>
-
-      <!-- Toggles -->
-      <div class="flex items-center gap-1.5">
-        <a href="?date={{ selected_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if not unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-           class="filter-chip {% if unread_only %}is-active{% endif %} px-3 py-1.5 rounded-lg text-xs font-medium desk-focus">
-          Unread Only
+        {% if search_query or selected_source or selected_tag or status_filter != 'all' %}
+        <a href="?date={{ selected_date|date:'Y-m-d' }}&view={{ active_view }}"
+           class="px-2.5 py-1.5 rounded-full text-xs font-medium text-rose-500 hover:underline shrink-0 desk-focus">
+          Reset
         </a>
-        <a href="?date={{ selected_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if not bookmarked_only %}&bookmarked=1{% endif %}"
-           class="filter-chip {% if bookmarked_only %}is-active{% endif %} px-3 py-1.5 rounded-lg text-xs font-medium desk-focus">
-          Bookmarked
-        </a>
+        {% endif %}
       </div>
     </form>
+  </section>
 
-    <!-- Source Filter Chips -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Filter by source">
-      <span class="text-xs font-semibold text-muted shrink-0 mr-1">Sources:</span>
-      <a href="?date={{ selected_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-         class="filter-chip {% if not selected_source %}is-active{% endif %} shrink-0 px-2.5 py-1 rounded-full text-xs desk-focus">
-        All
-      </a>
-      {% for src in sources %}
-      <a href="?date={{ selected_date|date:'Y-m-d' }}&source={{ src.slug|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-         class="filter-chip {% if selected_source == src.slug %}is-active{% endif %} shrink-0 px-2.5 py-1 rounded-full text-xs desk-focus">
-        {{ src.name }}
-      </a>
-      {% endfor %}
-      <a href="?date={{ selected_date|date:'Y-m-d' }}&source=manual{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-         class="filter-chip {% if selected_source == 'manual' %}is-active{% endif %} shrink-0 px-2.5 py-1 rounded-full text-xs desk-focus">
-        Group Links
-      </a>
+  <!-- Date Heading + Amber Summary Pill + Progress Bar -->
+  <section aria-label="Daily progress summary" class="space-y-2 pt-1">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">{{ selected_date|date:"d F Y" }}</h2>
+        <p class="text-xs text-muted">
+          <span data-summary-total-count>{{ total_today }}</span> items &middot;
+          <span data-summary-read-count>{{ read_today }}</span> read (<span data-summary-read-pct>{{ read_pct }}%</span>) &middot;
+          <span data-summary-notes-count>{{ notes_today }}</span> group notes
+        </p>
+      </div>
+
+      <button id="open-summary-modal"
+              type="button"
+              class="summary-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold desk-focus">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="8" y="2" width="12" height="16" rx="2"/>
+          <path d="M4 6v14a2 2 0 0 0 2 2h10"/>
+        </svg>
+        <span>Summary</span>
+      </button>
     </div>
 
-    <!-- GS Tag Filter Chips -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Filter by GS tag">
-      <span class="text-xs font-semibold text-muted shrink-0 mr-1">GS Tags:</span>
-      <a href="?date={{ selected_date|date:'Y-m-d' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-         class="filter-chip {% if not selected_tag %}is-active{% endif %} shrink-0 px-2.5 py-1 rounded-full text-xs desk-focus">
-        All
-      </a>
-      {% for tag in ALLOWED_GS_TAGS %}
-      <a href="?date={{ selected_date|date:'Y-m-d' }}&tag={{ tag|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_source %}&source={{ selected_source|urlencode }}{% endif %}{% if unread_only %}&unread=1{% endif %}{% if bookmarked_only %}&bookmarked=1{% endif %}"
-         class="filter-chip {% if selected_tag == tag %}is-active{% endif %} shrink-0 px-2.5 py-1 rounded-full text-xs desk-focus">
-        {{ tag }}
-      </a>
-      {% endfor %}
+    <div class="w-full h-1.5 rounded-full surface-subtle overflow-hidden">
+      <div data-summary-read-bar class="h-full bg-blue-600 transition-all duration-200" style="width: {{ read_pct }}%;"></div>
     </div>
   </section>
 
-  <!-- Quick Summary Strip -->
-  <section aria-label="Daily progress summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="surface-card rounded-xl px-4 py-3 flex items-center justify-between">
-      <div>
-        <p class="text-xs text-muted font-medium">Total Items Today</p>
-        <p id="summary-total-count" class="text-xl font-bold">{{ total_today }}</p>
-      </div>
-      <span class="text-xs px-2 py-0.5 rounded-full surface-subtle text-muted">IST Digest</span>
-    </div>
-
-    <div class="surface-card rounded-xl px-4 py-3 space-y-1.5">
-      <div class="flex items-center justify-between">
-        <p class="text-xs text-muted font-medium">Your Read Progress</p>
-        <p class="text-xs font-semibold">
-          <span id="summary-read-count">{{ read_today }}</span> / {{ total_today }} (<span id="summary-read-pct">{{ read_pct }}%</span>)
-        </p>
-      </div>
-      <div class="w-full h-2 rounded-full surface-subtle overflow-hidden">
-        <div id="summary-read-bar" class="h-full bg-blue-600 transition-all duration-200" style="width: {{ read_pct }}%;"></div>
-      </div>
-    </div>
-
-    <div class="surface-card rounded-xl px-4 py-3 flex items-center justify-between">
-      <div>
-        <p class="text-xs text-muted font-medium">Group Notes Today</p>
-        <p id="summary-notes-count" class="text-xl font-bold">{{ notes_today }}</p>
-      </div>
-      <a href="{% url 'revision_vault' %}?tab=notes" class="text-xs text-blue-600 dark:text-blue-400 hover:underline desk-focus">
-        View all notes &rarr;
-      </a>
-    </div>
-  </section>
-
-  <!-- Article Feed -->
-  <section aria-label="Digest articles" class="space-y-3">
-    {% if articles %}
-      {% for article in articles %}
-        {% include "desk/partials/article_card.html" with article=article tag_base_url=tag_base_url show_full_date=False expand_notes=False card_index=forloop.counter %}
-      {% endfor %}
-    {% else %}
-      <div class="surface-card rounded-2xl p-8 text-center space-y-3">
-        <p class="text-base font-semibold">No articles match this view for {{ selected_date|date:"d M Y" }}.</p>
-        <p class="text-sm text-muted">
-          Try clearing active filters, switching dates, running <code class="font-mono text-xs">python manage.py fetch_feeds</code>, or adding a manual group link.
-        </p>
-        <div class="pt-1 flex justify-center gap-2">
-          <a href="?date={{ selected_date|date:'Y-m-d' }}" class="px-3.5 py-2 rounded-lg surface-subtle text-sm font-medium desk-focus">Reset Filters</a>
-          <a href="{% url 'add_manual_article' %}?date={{ selected_date|date:'Y-m-d' }}" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold desk-focus">+ Add Link</a>
+  <!-- Main Content: Articles Timeline OR By GS Paper View -->
+  {% if active_view == 'categories' %}
+    <section aria-label="Articles grouped by GS paper" class="space-y-4">
+      {% if gs_buckets %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {% for bucket in gs_buckets %}
+          <a href="#gs-group-{{ bucket.tag|slugify }}"
+             class="surface-card rounded-xl p-3 hover:border-blue-500 transition-colors desk-focus">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold">{{ bucket.tag }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full surface-subtle font-semibold">{{ bucket.count }}</span>
+            </div>
+            <p class="text-[11px] text-muted mt-1">{{ bucket.unread }} unread</p>
+          </a>
+          {% endfor %}
         </div>
-      </div>
-    {% endif %}
-  </section>
+
+        {% for bucket in gs_buckets %}
+        <div id="gs-group-{{ bucket.tag|slugify }}" class="space-y-2 pt-2">
+          <div class="flex items-center justify-between hairline-b pb-1.5">
+            <h3 class="text-base font-bold">{{ bucket.tag }}</h3>
+            <span class="text-xs text-muted">{{ bucket.count }} article{{ bucket.count|pluralize }}</span>
+          </div>
+          <div class="timeline-feed">
+            {% for article in bucket.articles %}
+              {% include "desk/partials/article_card.html" with article=article tag_base_url=tag_base_url show_full_date=False expand_notes=False timeline_mode=True card_index=forloop.counter %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="surface-card rounded-2xl p-8 text-center space-y-3">
+          <p class="text-base font-semibold">No articles match this view for {{ selected_date|date:"d M Y" }}.</p>
+          <a href="?date={{ selected_date|date:'Y-m-d' }}" class="inline-block px-3.5 py-2 rounded-lg surface-subtle text-sm font-medium desk-focus">Reset Filters</a>
+        </div>
+      {% endif %}
+    </section>
+  {% else %}
+    <section aria-label="Digest articles" class="timeline-feed">
+      {% if articles %}
+        {% for article in articles %}
+          {% include "desk/partials/article_card.html" with article=article tag_base_url=tag_base_url show_full_date=False expand_notes=False timeline_mode=True card_index=forloop.counter %}
+        {% endfor %}
+      {% else %}
+        <div class="surface-card rounded-2xl p-8 text-center space-y-3">
+          <p class="text-base font-semibold">No articles found for {{ selected_date|date:"d M Y" }}.</p>
+          <p class="text-sm text-muted">
+            Try picking an earlier date in the strip above, resetting filters, or sharing a link with your group.
+          </p>
+          <div class="pt-1 flex justify-center gap-2">
+            <a href="?date={{ selected_date|date:'Y-m-d' }}" class="px-3.5 py-2 rounded-lg surface-subtle text-sm font-medium desk-focus">Reset Filters</a>
+            <a href="{% url 'add_manual_article' %}?date={{ selected_date|date:'Y-m-d' }}" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold desk-focus">+ Add Link</a>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
 </div>
+
+<!-- Native Modal Dialog: Daily Summary -->
+<dialog id="daily-summary-dialog" closedby="any" aria-labelledby="daily-summary-title" class="rounded-2xl p-5 sm:p-6 w-full max-w-md shadow-xl">
+  <div class="flex items-start justify-between gap-3 mb-4">
+    <div>
+      <h1 id="daily-summary-title" class="text-lg font-bold">Daily Digest Summary</h1>
+      <p class="text-xs text-muted">{{ selected_date|date:"l, d F Y" }} (IST)</p>
+    </div>
+    <button type="button" data-close-dialog aria-label="Close summary" class="px-2 py-1 rounded-lg surface-subtle text-xs desk-focus">Esc</button>
+  </div>
+
+  <div class="space-y-4">
+    <div class="grid grid-cols-3 gap-2.5 text-center">
+      <div class="surface-subtle rounded-xl p-3">
+        <p class="text-xl font-bold" data-summary-total-count>{{ total_today }}</p>
+        <p class="text-[11px] text-muted">Total Items</p>
+      </div>
+      <div class="surface-subtle rounded-xl p-3">
+        <p class="text-xl font-bold"><span data-summary-read-count>{{ read_today }}</span></p>
+        <p class="text-[11px] text-muted">Read (<span data-summary-read-pct>{{ read_pct }}%</span>)</p>
+      </div>
+      <div class="surface-subtle rounded-xl p-3">
+        <p class="text-xl font-bold" data-summary-notes-count>{{ notes_today }}</p>
+        <p class="text-[11px] text-muted">Group Notes</p>
+      </div>
+    </div>
+
+    {% if gs_buckets %}
+    <div class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-muted">By GS / Subject</p>
+      <div class="flex flex-wrap gap-1.5">
+        {% for bucket in gs_buckets %}
+        <a href="?date={{ selected_date|date:'Y-m-d' }}&tag={{ bucket.tag|urlencode }}"
+           class="px-2.5 py-1 rounded-full surface-subtle text-xs font-medium hover:border-blue-500">
+          {{ bucket.tag }} &middot; {{ bucket.count }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="flex items-center justify-between pt-2 hairline-t">
+      <a href="{% url 'revision_vault' %}?tab=notes" class="text-xs font-medium text-blue-500 hover:underline">
+        Open Group Notes Archive &rarr;
+      </a>
+      <button type="button" data-close-dialog class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold desk-focus">
+        Done
+      </button>
+    </div>
+  </div>
+</dialog>
 
 <!-- Native Modal Dialog for Quick Add Group Link -->
 <dialog id="add-link-dialog" closedby="any" aria-labelledby="add-link-dialog-title" class="rounded-2xl p-5 sm:p-6 w-full max-w-lg shadow-xl">

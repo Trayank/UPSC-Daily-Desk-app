@@ -236,12 +236,18 @@ class AuthAndCronTests(TestCase):
     def test_authenticated_digest_vault_manual_add_and_ajax_workflows(self):
         self.client.force_login(self.user)
 
-        # Daily digest loads and filters
+        # Daily digest loads and filters (articles & categories view)
         digest_resp = self.client.get(
             reverse("daily_digest"), {"date": "2026-12-27", "tag": "GS2"}
         )
         self.assertEqual(digest_resp.status_code, 200)
         self.assertContains(digest_resp, self.article.title)
+
+        categories_resp = self.client.get(
+            reverse("daily_digest"), {"date": "2026-12-27", "view": "categories"}
+        )
+        self.assertEqual(categories_resp.status_code, 200)
+        self.assertContains(categories_resp, self.article.title)
 
         # Toggle read & bookmark via AJAX
         read_resp = self.client.post(reverse("toggle_read_api", args=[self.article.id]))

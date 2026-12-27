@@ -1,4 +1,4 @@
-/* UPSC Daily Desk — Theme toggle, native dialog fallbacks, and AJAX actions */
+/* UPSC Daily Desk — Theme toggle, native dialogs, date picker trigger, and AJAX actions */
 (() => {
   const THEME_KEY = "color-scheme";
   const themeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -32,27 +32,28 @@
     themeMeta.content = value === "light" || value === "dark" ? value : "light dark";
   }
 
-  const toggleBtn = document.getElementById("theme-toggle-btn");
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", () => {
-      const current = getResolvedTheme();
-      const target = current === "dark" ? "light" : "dark";
-      const systemScheme = darkMedia.matches ? "dark" : "light";
-      try {
-        if (target === systemScheme) {
-          localStorage.removeItem(THEME_KEY);
-          applyThemeMeta("light dark");
-          announce(`Theme reset to system preference (${systemScheme}).`);
-        } else {
-          localStorage.setItem(THEME_KEY, target);
-          applyThemeMeta(target);
-          announce(`Theme switched to ${target} mode.`);
-        }
-      } catch {
-        applyThemeMeta(target === systemScheme ? "light dark" : target);
+  function toggleTheme() {
+    const current = getResolvedTheme();
+    const target = current === "dark" ? "light" : "dark";
+    const systemScheme = darkMedia.matches ? "dark" : "light";
+    try {
+      if (target === systemScheme) {
+        localStorage.removeItem(THEME_KEY);
+        applyThemeMeta("light dark");
+        announce(`Theme reset to system preference (${systemScheme}).`);
+      } else {
+        localStorage.setItem(THEME_KEY, target);
+        applyThemeMeta(target);
+        announce(`Theme switched to ${target} mode.`);
       }
-    });
+    } catch {
+      applyThemeMeta(target === systemScheme ? "light dark" : target);
+    }
   }
+
+  document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+    btn.addEventListener("click", toggleTheme);
+  });
 
   window.addEventListener("storage", (event) => {
     if (event.key === THEME_KEY) {
@@ -103,13 +104,17 @@
     }
   }
 
-  // Declarative/modal helpers for Add Link & Edit Tags dialogs
+  // Modal helpers: Add Link & Daily Summary
   const addLinkTrigger = document.getElementById("open-add-link-modal");
   const addLinkDialog = document.getElementById("add-link-dialog");
   if (addLinkTrigger && addLinkDialog) {
-    addLinkTrigger.addEventListener("click", () => {
-      addLinkDialog.showModal();
-    });
+    addLinkTrigger.addEventListener("click", () => addLinkDialog.showModal());
+  }
+
+  const summaryTrigger = document.getElementById("open-summary-modal");
+  const summaryDialog = document.getElementById("daily-summary-dialog");
+  if (summaryTrigger && summaryDialog) {
+    summaryTrigger.addEventListener("click", () => summaryDialog.showModal());
   }
 
   document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
@@ -118,6 +123,20 @@
       if (dlg) dlg.close();
     });
   });
+
+  // Date pill picker trigger (uses showPicker() when supported)
+  const datePickerBtn = document.getElementById("date-picker-trigger");
+  const dateInput = document.getElementById("digest-date-input");
+  if (datePickerBtn && dateInput) {
+    datePickerBtn.addEventListener("click", () => {
+      if (typeof dateInput.showPicker === "function") {
+        dateInput.showPicker();
+      } else {
+        dateInput.focus();
+        dateInput.click();
+      }
+    });
+  }
 
   function getCsrfToken() {
     const cookieMatch = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -152,24 +171,34 @@
   }
 
   function updateSummaryStrip(deltaRead, deltaNotes) {
-    const readCountEl = document.getElementById("summary-read-count");
-    const totalCountEl = document.getElementById("summary-total-count");
-    const pctEl = document.getElementById("summary-read-pct");
-    const progressBarEl = document.getElementById("summary-read-bar");
-    const notesCountEl = document.getElementById("summary-notes-count");
+    const readCountEls = document.querySelectorAll("[data-summary-read-count]");
+    const totalCountEl = document.querySelector("[data-summary-total-count]");
+    const pctEls = document.querySelectorAll("[data-summary-read-pct]");
+    const progressBarEls = document.querySelectorAll("[data-summary-read-bar]");
+    const notesCountEls = document.querySelectorAll("[data-summary-notes-count]");
 
-    if (deltaRead !== 0 && readCountEl && totalCountEl) {
+    if (deltaRead !== 0 && readCountEls.length && totalCountEl) {
       const total = parseInt(totalCountEl.textContent, 10) || 0;
-      const nextRead = Math.max(0, Math.min(total, (parseInt(readCountEl.textContent, 10) || 0) + deltaRead));
-      readCountEl.textContent = String(nextRead);
+      const currentRead = parseInt(readCountEls[0].textContent, 10) || 0;
+      const nextRead = Math.max(0, Math.min(total, currentRead + deltaRead));
       const pct = total > 0 ? Math.round((nextRead / total) * 100) : 0;
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (progressBarEl) progressBarEl.style.width = `${pct}%`;
+      readCountEls.forEach((el) => {
+        el.textContent = String(nextRead);
+      });
+      pctEls.forEach((el) => {
+        el.textContent = `${pct}%`;
+      });
+      progressBarEls.forEach((el) => {
+        el.style.width = `${pct}%`;
+      });
     }
 
-    if (deltaNotes !== 0 && notesCountEl) {
-      const nextNotes = Math.max(0, (parseInt(notesCountEl.textContent, 10) || 0) + deltaNotes);
-      notesCountEl.textContent = String(nextNotes);
+    if (deltaNotes !== 0 && notesCountEls.length) {
+      const currentNotes = parseInt(notesCountEls[0].textContent, 10) || 0;
+      const nextNotes = Math.max(0, currentNotes + deltaNotes);
+      notesCountEls.forEach((el) => {
+        el.textContent = String(nextNotes);
+      });
     }
   }
 
@@ -180,20 +209,25 @@
     const baseDigestUrl = container.dataset.tagBaseUrl || "/";
     if (!tags || tags.length === 0) {
       const emptySpan = document.createElement("span");
-      emptySpan.className = "text-xs text-muted italic";
-      emptySpan.textContent = "Untagged";
+      emptySpan.className = "text-xs text-muted";
+      emptySpan.textContent = "General";
       container.appendChild(emptySpan);
       return;
     }
-    for (const tag of tags) {
+    tags.forEach((tag, idx) => {
+      if (idx > 0) {
+        const dot = document.createElement("span");
+        dot.className = "text-muted";
+        dot.textContent = "·";
+        container.appendChild(dot);
+      }
       const link = document.createElement("a");
       const sep = baseDigestUrl.includes("?") ? "&" : "?";
       link.href = `${baseDigestUrl}${sep}tag=${encodeURIComponent(tag)}`;
-      link.className =
-        "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium surface-subtle hover:border-blue-500";
+      link.className = "text-xs font-medium text-muted hover:text-blue-500 desk-focus rounded";
       link.textContent = tag;
       container.appendChild(link);
-    }
+    });
   }
 
   // Toggle Read
@@ -357,7 +391,7 @@
           delBtn.type = "button";
           delBtn.dataset.action = "delete-note";
           delBtn.dataset.url = `/api/notes/${data.note.id}/delete/`;
-          delBtn.className = "text-xs text-rose-600 hover:underline desk-focus";
+          delBtn.className = "text-xs text-rose-500 hover:underline desk-focus";
           delBtn.textContent = "Delete";
           header.appendChild(delBtn);
         }

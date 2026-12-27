@@ -1,7 +1,7 @@
 """Django settings for UPSC Daily Desk."""
 import os
 from pathlib import Path
-
+from urllib.parse import urlparse, parse_qsl
 import dj_database_url
 from dotenv import load_dotenv
 

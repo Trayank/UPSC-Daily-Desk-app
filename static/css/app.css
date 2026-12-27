@@ -1,28 +1,28 @@
-/* UPSC Daily Desk — Theme tokens, native controls, and accessible interactions */
+/* UPSC Daily Desk — Editorial timeline theme, native controls, and accessible interactions */
 
 :root {
   color-scheme: light dark;
 
   --bg-page-light: #f8fafc;
-  --bg-page-dark: #0b1120;
+  --bg-page-dark: #0f1722;
   --bg-surface-light: #ffffff;
-  --bg-surface-dark: #111827;
+  --bg-surface-dark: #16202e;
   --bg-subtle-light: #f1f5f9;
-  --bg-subtle-dark: #1e293b;
+  --bg-subtle-dark: #1d2939;
   --border-light: #e2e8f0;
-  --border-dark: #334155;
+  --border-dark: #283548;
   --text-primary-light: #0f172a;
   --text-primary-dark: #f1f5f9;
   --text-muted-light: #475569;
   --text-muted-dark: #94a3b8;
-  --brand-light: #1d4ed8;
-  --brand-dark: #60a5fa;
+  --brand-light: #2563eb;
+  --brand-dark: #3b82f6;
   --brand-soft-light: #dbeafe;
   --brand-soft-dark: #1e3a5f;
   --accent-amber-light: #b45309;
   --accent-amber-dark: #fbbf24;
   --accent-green-light: #15803d;
-  --accent-green-dark: #4ade80;
+  --accent-green-dark: #34d399;
 
   --bg-page: var(--bg-page-light);
   --bg-surface: var(--bg-surface-light);
@@ -62,7 +62,7 @@
   }
 
   accent-color: var(--brand);
-  scrollbar-color: light-dark(#94a3b8, #475569) light-dark(#f1f5f9, #0f172a);
+  scrollbar-color: light-dark(#94a3b8, #334155) light-dark(#f1f5f9, #0f1722);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -87,6 +87,14 @@ body {
 .surface-subtle {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-color);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--border-color);
 }
 
 .text-muted {
@@ -154,6 +162,105 @@ body {
   display: inline-flex;
 }
 
+/* Horizontal 6-day date strip pills */
+.date-pill {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.date-pill:hover {
+  border-color: var(--brand);
+  color: var(--text-primary);
+}
+.date-pill-active {
+  background-color: light-dark(#0f172a, #f8fafc);
+  border-color: light-dark(#0f172a, #f8fafc);
+  color: light-dark(#ffffff, #0f172a);
+}
+.date-pill-active .date-pill-month {
+  color: light-dark(#cbd5e1, #475569);
+}
+
+/* Pill filter dropdowns */
+.filter-select-pill {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filter-select-pill.is-filtered {
+  background-color: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* Warm amber Summary pill */
+.summary-pill {
+  background-color: light-dark(#fef3c7, rgb(245 158 11 / 0.12));
+  border: 1px solid light-dark(#f59e0b, rgb(245 158 11 / 0.45));
+  color: var(--accent-amber);
+}
+.summary-pill:hover {
+  background-color: light-dark(#fde68a, rgb(245 158 11 / 0.2));
+}
+
+/* Editorial Timeline Feed */
+.timeline-feed {
+  position: relative;
+}
+.timeline-item {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 0.4375rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--border-color);
+}
+.timeline-item:first-child::before {
+  top: 1.35rem;
+}
+.timeline-item:last-child::before {
+  bottom: calc(100% - 1.35rem);
+}
+.timeline-node {
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border-radius: 9999px;
+  background-color: var(--bg-page);
+  border: 2px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.article-card[data-read="true"] .timeline-node {
+  background-color: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #ffffff;
+}
+.article-card[data-read="false"] .timeline-node svg {
+  display: none;
+}
+
+/* Subtle read state styling */
+.article-card[data-read="true"] .article-title-link {
+  color: var(--text-muted);
+}
+
 /* Native modal dialog scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
@@ -165,8 +272,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 0.55);
-  backdrop-filter: blur(2px);
+  background: rgb(9 13 22 / 0.65);
+  backdrop-filter: blur(3px);
 }
 
 /* Collapsible Group Notes drawer using native <details> */
@@ -184,8 +291,8 @@ dialog::backdrop {
 
 .notes-drawer > summary::before {
   content: "";
-  inline-size: 0.9rem;
-  block-size: 0.9rem;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
   flex-shrink: 0;
   background-color: currentColor;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
@@ -220,21 +327,13 @@ dialog::backdrop {
 /* Defer off-screen rendering for long feeds (only applied after initial fold) */
 .article-card--deferred {
   content-visibility: auto;
-  contain-intrinsic-size: auto none auto 220px;
-}
-
-/* Subtle read state styling */
-.article-card[data-read="true"] {
-  opacity: 0.78;
-}
-.article-card[data-read="true"] .article-title-link {
-  color: var(--text-muted);
+  contain-intrinsic-size: auto none auto 175px;
 }
 
 /* Chip styling */
 .filter-chip {
   border: 1px solid var(--border-color);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-subtle);
   color: var(--text-muted);
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -248,4 +347,11 @@ dialog::backdrop {
   border-color: var(--brand);
   color: var(--brand);
   font-weight: 600;
+}
+
+/* Mobile bottom navigation safe-area padding */
+.mobile-bottom-nav {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  padding-bottom: env(safe-area-inset-bottom);
 }

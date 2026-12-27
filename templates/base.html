@@ -31,39 +31,43 @@
   <div id="desk-live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
   <header class="surface-card border-x-0 border-t-0">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="{% url 'daily_digest' %}" class="flex items-center gap-2 font-bold text-lg tracking-tight desk-focus rounded">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-sm font-extrabold">UD</span>
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="{% url 'daily_digest' %}" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight desk-focus rounded">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-xs font-extrabold tracking-wide">UD</span>
           <span>UPSC Daily Desk</span>
         </a>
-        <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full surface-subtle text-muted font-medium">
-          Private Study Group
+        <span class="hidden md:inline-block text-[11px] px-2 py-0.5 rounded-full surface-subtle text-muted font-medium">
+          Study Group Hub
         </span>
       </div>
 
       {% if user.is_authenticated %}
-      <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <a href="{% url 'daily_digest' %}"
-           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'daily_digest' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
-          Daily Digest
-        </a>
-        <a href="{% url 'revision_vault' %}"
-           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'revision_vault' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
-          Revision Vault
-        </a>
-        <a href="{% url 'add_manual_article' %}"
-           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'add_manual_article' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
-          + Add Link
-        </a>
-        {% if user.is_staff %}
-        <a href="{% url 'admin:index' %}" class="px-2.5 py-1.5 rounded-lg text-sm text-muted hover:text-blue-600 desk-focus">
-          Admin
-        </a>
-        {% endif %}
+      <div class="flex items-center gap-2">
+        <nav aria-label="Primary" class="hidden sm:flex items-center gap-1">
+          <a href="{% url 'daily_digest' %}"
+             {% if request.resolver_match.url_name == 'daily_digest' %}aria-current="page"{% endif %}
+             class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'daily_digest' %}bg-blue-600 text-white{% else %}text-muted hover:text-blue-500{% endif %}">
+            Daily Digest
+          </a>
+          <a href="{% url 'revision_vault' %}"
+             {% if request.resolver_match.url_name == 'revision_vault' %}aria-current="page"{% endif %}
+             class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'revision_vault' %}bg-blue-600 text-white{% else %}text-muted hover:text-blue-500{% endif %}">
+            Revision Vault
+          </a>
+          <a href="{% url 'add_manual_article' %}"
+             {% if request.resolver_match.url_name == 'add_manual_article' %}aria-current="page"{% endif %}
+             class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'add_manual_article' %}bg-blue-600 text-white{% else %}text-muted hover:text-blue-500{% endif %}">
+            + Add Link
+          </a>
+          {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="px-2.5 py-1.5 rounded-lg text-sm text-muted hover:text-blue-500 desk-focus">
+            Admin
+          </a>
+          {% endif %}
+        </nav>
 
-        <button id="theme-toggle-btn"
-                type="button"
+        <button type="button"
                 class="theme-toggle-btn p-2 rounded-lg surface-subtle desk-focus"
                 title="Toggle light or dark theme">
           <span class="theme-option-dark items-center gap-1 text-xs font-medium">
@@ -83,14 +87,13 @@
 
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}
-          <button type="submit" class="px-2.5 py-1.5 rounded-lg text-sm text-muted hover:text-rose-600 desk-focus">
-            Sign out ({{ user.first_name|default:user.username }})
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm text-muted hover:text-rose-500 desk-focus">
+            Sign out <span class="hidden sm:inline">({{ user.first_name|default:user.username }})</span>
           </button>
         </form>
-      </nav>
+      </div>
       {% else %}
-      <button id="theme-toggle-btn"
-              type="button"
+      <button type="button"
               class="theme-toggle-btn p-2 rounded-lg surface-subtle desk-focus"
               title="Toggle light or dark theme">
         <span class="theme-option-dark items-center gap-1 text-xs font-medium">
@@ -112,25 +115,73 @@
   </header>
 
   {% if messages %}
-  <div class="max-w-5xl w-full mx-auto px-4 pt-3 space-y-2">
+  <div class="max-w-4xl w-full mx-auto px-4 pt-3 space-y-2">
     {% for message in messages %}
-    <div role="status" class="p-3 rounded-lg surface-subtle text-sm flex items-center justify-between gap-2">
+    <div role="status" class="p-3 rounded-xl surface-subtle text-sm flex items-center justify-between gap-2">
       <span>{{ message }}</span>
     </div>
     {% endfor %}
   </div>
   {% endif %}
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 {% if user.is_authenticated %}pb-24 sm:pb-6{% else %}pb-6{% endif %}">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-xs text-muted border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+  <footer class="max-w-4xl w-full mx-auto px-4 py-4 mb-16 sm:mb-0 text-xs text-muted hairline-t flex flex-wrap items-center justify-between gap-2">
     <span>UPSC Daily Desk &middot; All dates &amp; timestamps in IST (Asia/Kolkata)</span>
     <span>Official RSS feeds + Study Group curation</span>
   </footer>
 
   {% if user.is_authenticated %}
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav aria-label="Mobile navigation" class="sm:hidden fixed inset-x-0 bottom-0 z-30 mobile-bottom-nav">
+    <div class="grid grid-cols-4 h-16 max-w-md mx-auto text-[11px] font-medium">
+      <a href="{% url 'daily_digest' %}"
+         {% if request.resolver_match.url_name == 'daily_digest' %}aria-current="page"{% endif %}
+         class="flex flex-col items-center justify-center gap-1 desk-focus {% if request.resolver_match.url_name == 'daily_digest' %}text-blue-500 font-semibold{% else %}text-muted{% endif %}">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+        <span>Digest</span>
+      </a>
+
+      <a href="{% url 'revision_vault' %}"
+         {% if request.resolver_match.url_name == 'revision_vault' %}aria-current="page"{% endif %}
+         class="flex flex-col items-center justify-center gap-1 desk-focus {% if request.resolver_match.url_name == 'revision_vault' %}text-blue-500 font-semibold{% else %}text-muted{% endif %}">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z"/>
+        </svg>
+        <span>Vault</span>
+      </a>
+
+      <a href="{% url 'add_manual_article' %}"
+         {% if request.resolver_match.url_name == 'add_manual_article' %}aria-current="page"{% endif %}
+         class="flex flex-col items-center justify-center gap-1 desk-focus {% if request.resolver_match.url_name == 'add_manual_article' %}text-blue-500 font-semibold{% else %}text-muted{% endif %}">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+        </svg>
+        <span>Add Link</span>
+      </a>
+
+      {% if user.is_staff %}
+      <a href="{% url 'admin:index' %}" class="flex flex-col items-center justify-center gap-1 text-muted desk-focus">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/>
+        </svg>
+        <span>Admin</span>
+      </a>
+      {% else %}
+      <a href="{% url 'revision_vault' %}?tab=notes" class="flex flex-col items-center justify-center gap-1 text-muted desk-focus">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8 4-4h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14z"/>
+        </svg>
+        <span>Notes</span>
+      </a>
+      {% endif %}
+    </div>
+  </nav>
+
   <dialog id="edit-tags-dialog" closedby="any" aria-labelledby="edit-tags-dialog-title" class="rounded-2xl p-5 w-full max-w-md shadow-xl">
     <h1 id="edit-tags-dialog-title" class="text-base font-bold mb-1">Edit GS / Subject Tags</h1>
     <p id="edit-tags-article-title" class="text-xs text-muted mb-4 line-clamp-2"></p>
