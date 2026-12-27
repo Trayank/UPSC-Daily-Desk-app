@@ -1,0 +1,143 @@
+<article id="article-{{ article.id }}"
+         class="article-card surface-card rounded-2xl p-4 sm:p-5 transition-opacity {% if card_index > 6 %}article-card--deferred{% endif %}"
+         data-read="{{ article.user_is_read|yesno:'true,false' }}"
+         data-bookmarked="{{ article.user_is_bookmarked|yesno:'true,false' }}"
+         data-tags='{{ article.gs_tags|default:"[]"|escapejs }}'
+         data-title="{{ article.title|escape }}">
+
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+    <div class="flex flex-wrap items-center gap-2">
+      {% with cat=article.source_category %}
+      <span class="px-2.5 py-0.5 rounded-full font-semibold
+        {% if cat == 'Government' %}bg-emerald-500/15 text-emerald-700 dark:text-emerald-300
+        {% elif cat == 'Economy' %}bg-amber-500/15 text-amber-700 dark:text-amber-300
+        {% elif cat == 'Manual' %}bg-purple-500/15 text-purple-700 dark:text-purple-300
+        {% else %}bg-blue-500/15 text-blue-700 dark:text-blue-300{% endif %}">
+        {{ article.display_source }}
+      </span>
+      {% endwith %}
+
+      <time datetime="{{ article.published_at|date:'c' }}" class="text-muted">
+        {% if show_full_date %}{{ article.digest_date|date:"d M Y" }} &middot; {% endif %}{{ article.published_at|date:"h:i A" }} IST
+      </time>
+
+      {% if article.is_manual and article.added_by %}
+      <span class="text-muted">&middot; Shared by {{ article.added_by.first_name|default:article.added_by.username }}</span>
+      {% endif %}
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button type="button"
+              data-action="toggle-read"
+              data-url="{% url 'toggle_read_api' article.id %}"
+              aria-pressed="{{ article.user_is_read|yesno:'true,false' }}"
+              class="filter-chip {% if article.user_is_read %}is-active{% endif %} px-2.5 py-1 rounded-lg text-xs font-medium desk-focus">
+        <span data-label>{% if article.user_is_read %}Read{% else %}Mark Read{% endif %}</span>
+      </button>
+
+      <button type="button"
+              data-action="toggle-bookmark"
+              data-url="{% url 'toggle_bookmark_api' article.id %}"
+              aria-pressed="{{ article.user_is_bookmarked|yesno:'true,false' }}"
+              class="filter-chip {% if article.user_is_bookmarked %}is-active{% endif %} px-2.5 py-1 rounded-lg text-xs font-medium desk-focus">
+        <span data-label>{% if article.user_is_bookmarked %}Bookmarked{% else %}Bookmark{% endif %}</span>
+      </button>
+    </div>
+  </div>
+
+  <h2 class="text-base sm:text-lg font-semibold leading-snug mb-1.5">
+    <a href="{{ article.url }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="article-title-link hover:text-blue-600 dark:hover:text-blue-400 hover:underline desk-focus rounded">
+      {{ article.title }}
+      <span class="visually-hidden">(opens original article in a new tab)</span>
+    </a>
+  </h2>
+
+  {% if article.summary %}
+  <p class="text-sm text-muted leading-relaxed mb-3">{{ article.summary }}</p>
+  {% endif %}
+
+  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5"
+           data-tags-container
+           data-tag-base-url="{{ tag_base_url }}">
+        {% for tag in article.gs_tags %}
+        <a href="{{ tag_base_url }}{% if '?' in tag_base_url %}&{% else %}?{% endif %}tag={{ tag|urlencode }}"
+           class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium surface-subtle hover:border-blue-500 desk-focus">
+          {{ tag }}
+        </a>
+        {% empty %}
+        <span class="text-xs text-muted italic">Untagged</span>
+        {% endfor %}
+      </div>
+      <button type="button"
+              data-action="open-edit-tags"
+              data-url="{% url 'update_tags_api' article.id %}"
+              class="text-xs text-muted hover:text-blue-600 dark:hover:text-blue-400 px-1.5 py-0.5 rounded desk-focus">
+        Edit tags
+      </button>
+    </div>
+  </div>
+
+  <details class="notes-drawer mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800" {% if expand_notes %}open{% endif %}>
+    <summary class="text-xs font-semibold text-muted hover:text-blue-600 dark:hover:text-blue-400 desk-focus rounded py-0.5">
+      <span>Group Notes (<span data-notes-count>{{ article.notes.all|length }}</span>)</span>
+    </summary>
+
+    <div class="mt-3 space-y-3">
+      <ul class="space-y-2" data-notes-list>
+        {% for note in article.notes.all %}
+        <li class="p-2.5 rounded-lg surface-subtle text-sm space-y-1" data-note-id="{{ note.id }}">
+          <div class="flex items-center justify-between gap-2 text-xs text-muted">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded font-semibold uppercase tracking-wide bg-blue-600/15 text-blue-600 dark:text-blue-300">
+                {{ note.get_note_type_display }}
+              </span>
+              <span class="font-medium">{{ note.author.first_name|default:note.author.username }}</span>
+              <span>{{ note.created_at|date:"d M, h:i A" }} IST</span>
+            </div>
+            {% if note.author_id == user.id or user.is_staff %}
+            <button type="button"
+                    data-action="delete-note"
+                    data-url="{% url 'delete_note_api' note.id %}"
+                    class="text-xs text-rose-600 hover:underline desk-focus">
+              Delete
+            </button>
+            {% endif %}
+          </div>
+          <p class="whitespace-pre-line leading-relaxed">{{ note.body }}</p>
+        </li>
+        {% empty %}
+        <li data-notes-empty class="text-xs text-muted italic">No group notes yet. Add a Prelims pointer, Mains perspective, or Doubt below.</li>
+        {% endfor %}
+      </ul>
+
+      <form action="{% url 'add_note_api' article.id %}" method="post" data-note-form class="space-y-2">
+        {% csrf_token %}
+        <div class="flex flex-col sm:flex-row gap-2">
+          <label for="note-type-{{ article.id }}" class="visually-hidden">Note type</label>
+          <select id="note-type-{{ article.id }}" name="note_type" class="px-2.5 py-1.5 rounded-lg desk-input text-xs font-medium sm:w-32">
+            {% for value, label in note_types %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+
+          <label for="note-body-{{ article.id }}" class="visually-hidden">Group note</label>
+          <textarea id="note-body-{{ article.id }}"
+                    name="body"
+                    rows="2"
+                    placeholder="Add a Prelims fact, Mains linkage, or Doubt..."
+                    class="flex-1 px-3 py-1.5 rounded-lg desk-input text-sm"></textarea>
+
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold self-end sm:self-stretch desk-focus">
+            Post Note
+          </button>
+        </div>
+        <p data-note-error class="hidden text-xs text-rose-600 dark:text-rose-400" role="alert"></p>
+      </form>
+    </div>
+  </details>
+</article>

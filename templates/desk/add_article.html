@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Add Group Link · UPSC Daily Desk{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto surface-card rounded-2xl p-5 sm:p-6 shadow-sm">
+  <h1 id="main-heading" tabindex="-1" class="text-xl font-bold mb-1">Add Manual Group Link</h1>
+  <p class="text-sm text-muted mb-5">Share high-yield UPSC links (PRS India, Sansad TV, Down To Earth, Yojana, coaching notes) with the study group.</p>
+
+  {% if form.non_field_errors %}
+  <div role="alert" class="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-600 dark:text-rose-400">
+    {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'add_manual_article' %}" class="space-y-4">
+    {% csrf_token %}
+
+    <div>
+      <label for="{{ form.url.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.url.label }}</label>
+      <input id="{{ form.url.id_for_label }}"
+             type="url"
+             name="url"
+             value="{{ form.url.value|default:'' }}"
+             required
+             autofocus
+             placeholder="https://prsindia.org/..."
+             class="w-full px-3 py-2 rounded-lg desk-input text-sm">
+      {% if form.url.errors %}
+      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ form.url.errors|join:", " }}</p>
+      {% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.title.label }}</label>
+      <input id="{{ form.title.id_for_label }}"
+             type="text"
+             name="title"
+             value="{{ form.title.value|default:'' }}"
+             required
+             placeholder="Brief descriptive title for revision"
+             class="w-full px-3 py-2 rounded-lg desk-input text-sm">
+      {% if form.title.errors %}
+      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ form.title.errors|join:", " }}</p>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="{{ form.manual_source_name.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.manual_source_name.label }}</label>
+        <input id="{{ form.manual_source_name.id_for_label }}"
+               type="text"
+               name="manual_source_name"
+               value="{{ form.manual_source_name.value|default:'' }}"
+               placeholder="e.g. PRS India, Sansad TV, Yojana"
+               class="w-full px-3 py-2 rounded-lg desk-input text-sm">
+      </div>
+
+      <div>
+        <label for="{{ form.digest_date.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.digest_date.label }}</label>
+        <input id="{{ form.digest_date.id_for_label }}"
+               type="date"
+               name="digest_date"
+               value="{{ form.digest_date.value|date:'Y-m-d'|default:form.digest_date.value|default:'' }}"
+               class="w-full px-3 py-2 rounded-lg desk-input text-sm">
+      </div>
+    </div>
+
+    <div>
+      <label for="{{ form.summary.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.summary.label }}</label>
+      <textarea id="{{ form.summary.id_for_label }}"
+                name="summary"
+                rows="3"
+                placeholder="Short 2-3 line takeaway for the group..."
+                class="w-full px-3 py-2 rounded-lg desk-input text-sm">{{ form.summary.value|default:'' }}</textarea>
+    </div>
+
+    <fieldset>
+      <legend class="text-sm font-medium mb-2">{{ form.gs_tags.label }}</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for tag in ALLOWED_GS_TAGS %}
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full surface-subtle text-xs font-medium cursor-pointer">
+          <input type="checkbox" name="gs_tags" value="{{ tag }}" {% if form.gs_tags.value and tag in form.gs_tags.value %}checked{% endif %}>
+          <span>{{ tag }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+      <label for="{{ form.note_body.id_for_label }}" class="block text-sm font-medium">{{ form.note_body.label }}</label>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <label for="{{ form.note_type.id_for_label }}" class="visually-hidden">{{ form.note_type.label }}</label>
+        <select id="{{ form.note_type.id_for_label }}" name="note_type" class="px-3 py-2 rounded-lg desk-input text-sm sm:w-36">
+          {% for value, label in form.note_type.field.choices %}
+          <option value="{{ value }}" {% if form.note_type.value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <textarea id="{{ form.note_body.id_for_label }}"
+                  name="note_body"
+                  rows="3"
+                  placeholder="Add a Prelims fact, Mains angle, or Doubt..."
+                  class="flex-1 px-3 py-2 rounded-lg desk-input text-sm">{{ form.note_body.value|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-2">
+      <a href="{% url 'daily_digest' %}" class="px-4 py-2 rounded-lg surface-subtle text-sm font-medium desk-focus">Cancel</a>
+      <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold desk-focus">
+        Save Group Link
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Join Study Group · UPSC Daily Desk{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-8 surface-card rounded-2xl p-6 shadow-sm">
+  <h1 id="main-heading" tabindex="-1" class="text-xl font-bold mb-1">Join UPSC Daily Desk</h1>
+  <p class="text-sm text-muted mb-5">Enter the shared study group invite code to create your account.</p>
+
+  {% if not invite_enabled %}
+  <div role="alert" class="p-4 rounded-xl surface-subtle text-sm space-y-2">
+    <p class="font-semibold">Public registration is disabled.</p>
+    <p class="text-muted">Ask your study group administrator to create your user account in Django Admin or configure <code class="font-mono text-xs">GROUP_INVITE_CODE</code>.</p>
+    <p class="pt-1"><a href="{% url 'login' %}" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Back to Sign In</a></p>
+  </div>
+  {% else %}
+  {% if form.non_field_errors %}
+  <div role="alert" class="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-600 dark:text-rose-400">
+    {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'signup' %}" class="space-y-4">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="block text-sm font-medium mb-1">{{ field.label }}</label>
+      <input id="{{ field.id_for_label }}"
+             type="{{ field.field.widget.input_type|default:'text' }}"
+             name="{{ field.html_name }}"
+             value="{{ field.value|default:'' }}"
+             {% if field.field.required %}required{% endif %}
+             {% if field.field.widget.attrs.autocomplete %}autocomplete="{{ field.field.widget.attrs.autocomplete }}"{% endif %}
+             {% if field.field.widget.attrs.placeholder %}placeholder="{{ field.field.widget.attrs.placeholder }}"{% endif %}
+             class="w-full px-3 py-2 rounded-lg desk-input text-sm">
+      {% if field.errors %}
+      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ field.errors|join:", " }}</p>
+      {% elif field.help_text %}
+      <p class="mt-1 text-xs text-muted">{{ field.help_text|striptags }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm desk-focus">
+      Create Study Account
+    </button>
+  </form>
+
+  <p class="mt-5 text-sm text-center text-muted">
+    Already a member?
+    <a href="{% url 'login' %}" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Sign In</a>
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch (e) {}
+  </script>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}UPSC Daily Desk{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: [
+        "variant",
+        [
+          "@media (prefers-color-scheme: dark) { &:where(:root:not(:has(> head > meta[name='color-scheme'][content='light'])) *) }",
+          ":root:has(> head > meta[name='color-scheme'][content='dark']) &"
+        ]
+      ]
+    };
+  </script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+  <div id="desk-live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="surface-card border-x-0 border-t-0">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'daily_digest' %}" class="flex items-center gap-2 font-bold text-lg tracking-tight desk-focus rounded">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-sm font-extrabold">UD</span>
+          <span>UPSC Daily Desk</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full surface-subtle text-muted font-medium">
+          Private Study Group
+        </span>
+      </div>
+
+      {% if user.is_authenticated %}
+      <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <a href="{% url 'daily_digest' %}"
+           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'daily_digest' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
+          Daily Digest
+        </a>
+        <a href="{% url 'revision_vault' %}"
+           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'revision_vault' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
+          Revision Vault
+        </a>
+        <a href="{% url 'add_manual_article' %}"
+           class="px-3 py-1.5 rounded-lg text-sm font-medium desk-focus {% if request.resolver_match.url_name == 'add_manual_article' %}bg-blue-600 text-white{% else %}hover:bg-slate-200/60 dark:hover:bg-slate-800{% endif %}">
+          + Add Link
+        </a>
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}" class="px-2.5 py-1.5 rounded-lg text-sm text-muted hover:text-blue-600 desk-focus">
+          Admin
+        </a>
+        {% endif %}
+
+        <button id="theme-toggle-btn"
+                type="button"
+                class="theme-toggle-btn p-2 rounded-lg surface-subtle desk-focus"
+                title="Toggle light or dark theme">
+          <span class="theme-option-dark items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option-light items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg text-sm text-muted hover:text-rose-600 desk-focus">
+            Sign out ({{ user.first_name|default:user.username }})
+          </button>
+        </form>
+      </nav>
+      {% else %}
+      <button id="theme-toggle-btn"
+              type="button"
+              class="theme-toggle-btn p-2 rounded-lg surface-subtle desk-focus"
+              title="Toggle light or dark theme">
+        <span class="theme-option-dark items-center gap-1 text-xs font-medium">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+        <span class="theme-option-light items-center gap-1 text-xs font-medium">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+      </button>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="max-w-5xl w-full mx-auto px-4 pt-3 space-y-2">
+    {% for message in messages %}
+    <div role="status" class="p-3 rounded-lg surface-subtle text-sm flex items-center justify-between gap-2">
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-xs text-muted border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+    <span>UPSC Daily Desk &middot; All dates &amp; timestamps in IST (Asia/Kolkata)</span>
+    <span>Official RSS feeds + Study Group curation</span>
+  </footer>
+
+  {% if user.is_authenticated %}
+  <dialog id="edit-tags-dialog" closedby="any" aria-labelledby="edit-tags-dialog-title" class="rounded-2xl p-5 w-full max-w-md shadow-xl">
+    <h1 id="edit-tags-dialog-title" class="text-base font-bold mb-1">Edit GS / Subject Tags</h1>
+    <p id="edit-tags-article-title" class="text-xs text-muted mb-4 line-clamp-2"></p>
+    <form id="edit-tags-form" class="space-y-4">
+      <fieldset>
+        <legend class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Select applicable tags</legend>
+        <div class="grid grid-cols-2 gap-2">
+          {% for tag in ALLOWED_GS_TAGS %}
+          <label class="flex items-center gap-2 p-2 rounded-lg surface-subtle cursor-pointer text-sm">
+            <input type="checkbox" name="gs_tags" value="{{ tag }}" class="rounded">
+            <span>{{ tag }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-close-dialog class="px-3 py-1.5 rounded-lg text-sm surface-subtle desk-focus">Cancel</button>
+        <button type="submit" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 desk-focus">
+          Save Tags
+        </button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
+
+  <script src="{% static 'js/desk.js' %}" defer></script>
+</body>
+</html>
